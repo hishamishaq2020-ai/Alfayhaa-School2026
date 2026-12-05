@@ -1,0 +1,6 @@
+{
+  "name": "تحدي العشرين — مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل",
+  "description": "مسابقة ثقافية تعليمية تفاعلية من 20 سؤالاً متنوعة المجالات لطلاب مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
