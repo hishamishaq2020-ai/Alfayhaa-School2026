@@ -320,13 +320,13 @@ export function TopicSelectionScreen({
       )}
 
       {/* شبكة التخصصات الثمانية عشر */}
-      <section aria-label="التخصصات الثقافية الثمانية عشر" className="space-y-3">
+      <section aria-label="المجالات الثقافية الثمانية عشر" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 className="text-base sm:text-lg font-extrabold text-slate-800">
-            التخصصات المستقلة (18 تخصصاً · 5 أسئلة متجددة في كل اختبار)
+            المجالات المستقلة (18 مجالاً · 5 أسئلة متجددة في كل اختبار)
           </h2>
           <span className="text-xs font-medium text-slate-500">
-            المستوى: متوسط إلى صعب · 5 درجات للسؤال
+            المستوى: مناسب للطلبة · 5 درجات للسؤال
           </span>
         </div>
 
@@ -352,20 +352,20 @@ export function TopicSelectionScreen({
           type="button"
           disabled={isLoadingQuestions}
           onClick={onStartChallenge20}
-          className="w-full sm:w-auto min-w-[320px] py-4 px-10 rounded-2xl bg-[#0B4F8A] hover:bg-[#093F6E] disabled:opacity-60 disabled:cursor-wait text-white font-display font-extrabold text-lg sm:text-xl shadow-md transition-all flex items-center justify-center gap-3 cursor-pointer"
+          className="w-full sm:w-auto min-w-[320px] py-4 px-10 rounded-2xl bg-[#0A1D3A] hover:bg-[#14305E] disabled:opacity-60 disabled:cursor-wait text-white font-display font-extrabold text-lg sm:text-xl shadow-md transition-all flex items-center justify-center gap-3 cursor-pointer"
         >
-          <Play className="w-5 h-5 fill-current" />
+          <Play className="w-5 h-5 fill-current text-[#F5B700]" />
           <span>تحدي العشرين</span>
-          <span className="text-sm font-medium text-sky-100 tabular-nums">
+          <span className="text-sm font-medium text-slate-200 tabular-nums">
             (20 سؤالاً متتالياً)
           </span>
         </button>
         <p className="text-xs text-slate-500">
-          يضم 18 سؤالاً من جميع التخصصات + السؤال الفضي + السؤال الذهبي بأسئلة متولدة حديثاً
+          يضم 18 سؤالاً من جميع المجالات + السؤال الفضي + السؤال الذهبي بإعداد المساعد الذكي «ملهم»
         </p>
       </div>
 
-      {/* شاشة تحميل احترافية أثناء توليد الأسئلة من Gemini */}
+      {/* شاشة تحميل احترافية أثناء توليد الأسئلة بواسطة المساعد الذكي ملهم */}
       {isLoadingQuestions && (
         <div
           role="status"
@@ -373,12 +373,12 @@ export function TopicSelectionScreen({
           className="fixed inset-0 z-50 bg-slate-950/45 backdrop-blur-xs flex items-center justify-center p-4"
         >
           <div className="bg-white rounded-2xl border border-slate-200 shadow-xl max-w-sm w-full p-7 text-center space-y-4">
-            <div className="w-14 h-14 rounded-2xl bg-sky-50 text-[#0B4F8A] flex items-center justify-center mx-auto">
+            <div className="w-14 h-14 rounded-2xl bg-sky-50 text-[#0A1D3A] flex items-center justify-center mx-auto">
               <Loader2 className="w-7 h-7 animate-spin" />
             </div>
             <div className="space-y-1">
               <h3 className="font-display font-extrabold text-lg text-slate-900">
-                جاري إعداد الأسئلة الجديدة
+                يقوم المساعد الذكي «ملهم» بتجهيز الأسئلة
               </h3>
               <p className="text-sm text-slate-600">{loadingLabel}</p>
             </div>

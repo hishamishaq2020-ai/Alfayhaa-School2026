@@ -29,6 +29,7 @@ const SCHOOL_PHOTO_URL =
 
 export default function App() {
   const [screen, setScreen] = useState<ScreenState>('home');
+  const [isLoginModalOpen, setIsLoginModalOpen] = useState<boolean>(false);
   const [team, setTeam] = useState<TeamInfo>({ name: '', members: [] });
   const [completedTests, setCompletedTests] = useState<CompletedTestRecord[]>([]);
   const [activeSession, setActiveSession] = useState<ActiveQuizSession | null>(null);
@@ -59,6 +60,7 @@ export default function App() {
   const handleStartFromHome = (teamInfo: TeamInfo) => {
     soundEngine.playClick();
     setTeam(teamInfo);
+    setIsLoginModalOpen(false);
     setScreen('topics');
     warmStarterQuestions();
   };
@@ -79,7 +81,7 @@ export default function App() {
     setLoadError(null);
     setLoadingLabel(
       mode === 'subject'
-        ? `تجهيز السؤال الأول في «${topic.title}»...`
+        ? `تجهيز السؤال الأول في مجال «${topic.title}»...`
         : `تجهيز ${topic.title}...`
     );
     setIsLoadingQuestions(true);
@@ -163,7 +165,6 @@ export default function App() {
       setScreen('question');
       setIsLoadingQuestions(false);
 
-      // Stream any remaining topics silently in the background
       if (remainingTopicIds.length > 0) {
         void (async () => {
           for (let attempt = 0; attempt < 2; attempt++) {
@@ -274,14 +275,32 @@ export default function App() {
     }
   };
 
+  const handleLogoutSwitchTeam = () => {
+    if (screen === 'question') {
+      setShowBlockedExitModal(true);
+      return;
+    }
+    soundEngine.playClick();
+    setTeam({ name: '', members: [] });
+    setCompletedTests([]);
+    setActiveSession(null);
+    setLatestResults(null);
+    setLoadError(null);
+    setScreen('home');
+    setIsLoginModalOpen(true);
+  };
+
   return (
     <div className="min-h-screen flex flex-col geometric-bg text-slate-900">
-      {/* الترويسة الثابتة في كل الصفحات بدون استثناء مع شعار مقفل */}
+      {/* الترويسة الثابتة في كل الصفحات مع زر تسجيل الدخول في الأعلى وشعار مدرسة الفيحاء */}
       <Header
         schoolLogo={SCHOOL_LOGO_URL}
+        screen={screen}
         teamName={team.name}
         muted={muted}
         onToggleSound={toggleSound}
+        onOpenLogin={() => setIsLoginModalOpen(true)}
+        onLogoutSwitchTeam={handleLogoutSwitchTeam}
         onAttemptNavigate={handleAttemptNavigateFromHeader}
       />
 
@@ -290,6 +309,9 @@ export default function App() {
           <HomeScreen
             schoolPhoto={SCHOOL_PHOTO_URL}
             initialTeam={team}
+            isLoginModalOpen={isLoginModalOpen}
+            onOpenLoginModal={() => setIsLoginModalOpen(true)}
+            onCloseLoginModal={() => setIsLoginModalOpen(false)}
             onStartChallenge={handleStartFromHome}
           />
         )}
@@ -338,7 +360,7 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white/90 py-4 px-4 sm:px-6 lg:px-8">
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
           <span>
-            مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل · مسابقة تحدي العشرين
+            مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل · المساعد الذكي «ملهم»
           </span>
           <span className="font-mono font-semibold text-slate-600" dir="ltr">
             AlfayhaSchool2026

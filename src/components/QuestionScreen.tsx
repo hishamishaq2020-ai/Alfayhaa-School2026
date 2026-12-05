@@ -419,7 +419,7 @@ export function QuestionScreen({
             <span>{isReplacing ? 'جاري التغيير...' : 'تغيير السؤال'}</span>
           </button>
 
-          {/* 3. الاتصال بصديق (واقع حقيقي 30 ثانية) */}
+          {/* 3. اتصل بصديق (واقع حقيقي 30 ثانية) */}
           <button
             type="button"
             disabled={lifelinesUsed.friend || isResolved || isReplacing || Boolean(realWorldModal)}
@@ -433,10 +433,10 @@ export function QuestionScreen({
             }`}
           >
             <PhoneCall className="w-4 h-4 shrink-0" />
-            <span>الاتصال بصديق</span>
+            <span>اتصل بصديق</span>
           </button>
 
-          {/* 4. الاستعانة بالجمهور (واقع حقيقي 30 ثانية) */}
+          {/* 4. مساعدة الجمهور (واقع حقيقي 30 ثانية) */}
           <button
             type="button"
             disabled={lifelinesUsed.audience || isResolved || isReplacing || Boolean(realWorldModal)}
@@ -450,7 +450,7 @@ export function QuestionScreen({
             }`}
           >
             <Users className="w-4 h-4 shrink-0" />
-            <span>الاستعانة بالجمهور</span>
+            <span>مساعدة الجمهور</span>
           </button>
         </div>
 
@@ -789,8 +789,8 @@ export function QuestionScreen({
                 className="font-display font-extrabold text-xl text-slate-900"
               >
                 {realWorldModal.type === 'friend'
-                  ? 'الاتصال بصديق (30 ثانية)'
-                  : 'الاستعانة بالجمهور في القاعة (30 ثانية)'}
+                  ? 'اتصل بصديق (30 ثانية)'
+                  : 'مساعدة الجمهور في القاعة (30 ثانية)'}
               </h3>
             </div>
 

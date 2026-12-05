@@ -4,27 +4,27 @@ export type TestMode = 'subject' | 'silver' | 'gold' | 'challenge20';
 
 export type QuestionTier = 'regular' | 'silver' | 'gold';
 
-export type DifficultyLevel = 'متوسط إلى صعب' | 'متوسط' | 'صعب جداً / نخبوي';
+export type DifficultyLevel = 'مناسب للطلبة' | 'متوسط' | 'تحدٍ متقدم';
 
 export type TopicId =
-  | 'quran'
   | 'islamic'
-  | 'literature'
+  | 'quran'
+  | 'seerah'
   | 'arabic'
-  | 'plants'
+  | 'literature'
+  | 'science'
   | 'medicine'
-  | 'proverbs'
-  | 'books'
+  | 'animals'
+  | 'plants'
   | 'history'
   | 'geography'
-  | 'science'
-  | 'physics_chemistry'
-  | 'math'
-  | 'tech_ai'
-  | 'sports'
-  | 'arts_culture'
+  | 'cities_landmarks'
   | 'oman'
-  | 'space'
+  | 'proverbs'
+  | 'figures'
+  | 'riddles'
+  | 'who_said'
+  | 'books'
   | 'silver_special'
   | 'gold_special';
 
@@ -48,7 +48,6 @@ export interface QuizQuestion {
   question: string;
   options: [string, string, string, string];
   correctIndex: 0 | 1 | 2 | 3;
-  hint?: string;
   explanation: string;
 }
 
