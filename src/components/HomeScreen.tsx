@@ -1,33 +1,31 @@
-import React, { useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   BookOpen,
   Clock,
   Landmark,
   Plus,
+  ShieldCheck,
   Sparkles,
   Trash2,
   Trophy,
   Users,
-  X,
 } from 'lucide-react';
 import { TeamInfo } from '../types/quiz';
 
 interface HomeScreenProps {
+  schoolLogo: string;
   schoolPhoto: string;
   initialTeam: TeamInfo;
-  isLoginModalOpen: boolean;
-  onOpenLoginModal: () => void;
-  onCloseLoginModal: () => void;
+  focusTrigger: number;
   onStartChallenge: (team: TeamInfo) => void;
 }
 
 export function HomeScreen({
+  schoolLogo,
   schoolPhoto,
   initialTeam,
-  isLoginModalOpen,
-  onOpenLoginModal,
-  onCloseLoginModal,
+  focusTrigger,
   onStartChallenge,
 }: HomeScreenProps) {
   const [teamName, setTeamName] = useState(initialTeam.name);
@@ -36,6 +34,16 @@ export function HomeScreen({
   );
   const [error, setError] = useState('');
   const [photoFailed, setPhotoFailed] = useState(false);
+  const [logoFailed, setLogoFailed] = useState(false);
+
+  const teamInputRef = useRef<HTMLInputElement | null>(null);
+
+  useEffect(() => {
+    if (focusTrigger > 0 && teamInputRef.current) {
+      teamInputRef.current.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      teamInputRef.current.focus();
+    }
+  }, [focusTrigger]);
 
   const handleAddMember = () => {
     if (members.length < 8) {
@@ -59,6 +67,7 @@ export function HomeScreen({
     const trimmedName = teamName.trim();
     if (!trimmedName) {
       setError('يرجى إدخال اسم الفريق للمتابعة إلى المسابقة.');
+      teamInputRef.current?.focus();
       return;
     }
     setError('');
@@ -70,162 +79,76 @@ export function HomeScreen({
   };
 
   return (
-    <div className="max-w-5xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
-      {/* البطاقة الرئيسية المطابقة لهيكلية الصورة المرفقة: صورة كبيرة في الأعلى + شروط المسابقة مدمجة في الإطار الأزرق الداكن */}
-      <section className="rounded-[28px] overflow-hidden bg-[#0A1D3A] shadow-xl border border-slate-800/40">
-        {/* القسم العلوي: الصورة الرئيسية الكبيرة والواضحة لمدرسة الفيحاء (بدون أي أزرار تعديل) */}
-        <div className="relative w-full h-[360px] sm:h-[460px] lg:h-[520px] bg-[#0A1D3A]">
-          {!photoFailed ? (
-            <img
-              src={schoolPhoto}
-              alt="طلاب مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل"
-              referrerPolicy="no-referrer"
-              onError={() => setPhotoFailed(true)}
-              className="w-full h-full object-cover object-center select-none pointer-events-none"
-            />
-          ) : (
-            <div className="w-full h-full flex flex-col items-center justify-center bg-[#0F274D] text-slate-200 p-6 text-center">
-              <Landmark className="w-14 h-14 mb-3 text-[#F5B700]" />
-              <p className="text-lg font-display font-bold">
-                مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل
-              </p>
-            </div>
-          )}
-
-          {/* تدرج أزرق داكن ناعم في الجزء السفلي لدمج العنوان مع الإطار الأزرق */}
-          <div className="absolute inset-0 bg-gradient-to-t from-[#0A1D3A] via-[#0A1D3A]/45 to-transparent" />
-
-          {/* العنوان الرئيسي والعنوان الفرعي الذهبي فوق أسفل الصورة */}
-          <div className="absolute inset-x-0 bottom-0 px-5 sm:px-10 pb-6 sm:pb-8 text-center sm:text-right space-y-2">
-            <p className="font-display font-bold text-sm sm:text-base md:text-lg text-[#F5B700]">
-              تحدي العشرين · مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل
-            </p>
-            <h1 className="font-display font-extrabold text-2xl sm:text-4xl lg:text-[42px] text-white leading-tight text-balance">
-              تحدَّ قدراتك المعرفية وارتقِ إلى منصة التتويج
-            </h1>
-          </div>
-        </div>
-
-        {/* شروط المسابقة مدمجة داخل الإطار الأزرق الداكن أسفل العنوان الرئيسي مباشرة */}
-        <div className="bg-[#0A1D3A] px-5 sm:px-10 pb-8 pt-2 divide-y divide-white/15">
-          {/* الشرط الأول: عدد الأسئلة */}
-          <div className="py-5 space-y-2">
-            <div className="flex items-center gap-2.5 text-[#F5B700]">
-              <BookOpen className="w-5 h-5 shrink-0" />
-              <h2 className="font-display font-extrabold text-lg sm:text-xl">
-                20 سؤالاً متجدداً
-              </h2>
-            </div>
-            <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
-              أسئلة متنوعة ومناسبة لمستوى الطلبة في 20 مجالاً متكاملاً: 18 مجالاً أساسياً (5 درجات)، بالإضافة إلى السؤال الفضي (10 درجات) والسؤال الذهبي (15 درجة) يجهّزها المساعد الذكي «ملهم».
-            </p>
-          </div>
-
-          {/* الشرط الثاني: المؤقت الزمني */}
-          <div className="py-5 space-y-2">
-            <div className="flex items-center gap-2.5 text-[#F5B700]">
-              <Clock className="w-5 h-5 shrink-0" />
-              <h2 className="font-display font-extrabold text-lg sm:text-xl">
-                50 ثانية لكل سؤال
-              </h2>
-            </div>
-            <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
-              مؤقت تنازلي 50 ثانية لكل سؤال مع تصحيح فوري يوضح الإجابة الصحيحة لحظياً، ونقاط سرعة إضافية تصل إلى 5 درجات، مع 4 وسائل مساعدة تتجدد تلقائياً في كل مسابقة أو اختبار جديد.
-            </p>
-          </div>
-
-          {/* الشرط الثالث: شرط الفوز */}
-          <div className="py-5 space-y-2">
-            <div className="flex items-center gap-2.5 text-[#F5B700]">
-              <Trophy className="w-5 h-5 shrink-0" />
-              <h2 className="font-display font-extrabold text-lg sm:text-xl">
-                شرط الفوز والانضباط
-              </h2>
-            </div>
-            <p className="text-slate-200 text-sm sm:text-base leading-relaxed">
-              تحقيق أعلى رصيد من النقاط عبر الإجابات الصحيحة وسرعة البديهة، والالتزام بإكمال جميع أسئلة الاختبار دون مغادرة حتى منصة التتويج والنتيجة النهائية.
-            </p>
-          </div>
-
-          {/* زر تسجيل الدخول والانطلاق في أسفل البطاقة الزرقاء */}
-          <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-4">
-            <div className="flex items-center gap-2 text-xs sm:text-sm text-slate-300">
-              <Sparkles className="w-4 h-4 text-[#F5B700] shrink-0" />
-              <span>سجّل اسم الفريق وأعضاءه الآن للانتقال إلى قائمة المجالات العشرين</span>
-            </div>
-            <button
-              type="button"
-              onClick={onOpenLoginModal}
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#F5B700] hover:bg-[#E0A700] text-[#0A1D3A] font-display font-extrabold text-base sm:text-lg shadow-md transition-all inline-flex items-center justify-center gap-2 cursor-pointer whitespace-nowrap"
-            >
-              <span>تسجيل دخول الفريق</span>
-              <ArrowLeft className="w-5 h-5" />
-            </button>
-          </div>
-        </div>
-      </section>
-
-      {/* نافذة تسجيل دخول الفريق */}
-      {isLoginModalOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-labelledby="team-login-title"
-          className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4"
+    <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-8">
+      {/* تخطيط العمودين المطابق للتصميم المرجعي: بطاقة تسجيل الفريق يميناً + بطاقة مدرسة الفيحاء والشروط يساراً */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        {/* الجانب الأيمن: بطاقة تسجيل الفريق المباشرة */}
+        <section
+          aria-label="تسجيل الفريق المتسابق"
+          className="lg:col-span-4 bg-white rounded-2xl border border-slate-200 shadow-sm p-6 sm:p-7 flex flex-col justify-between gap-6"
         >
-          <div className="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 sm:p-8 space-y-5">
-            <div className="flex items-start justify-between gap-3 pb-4 border-b border-slate-100">
-              <div>
+          <div className="space-y-5">
+            {/* شعار واسم مدرسة الفيحاء (مقفل بدون أزرار تعديل) */}
+            <div className="flex items-center gap-3.5">
+              <div className="w-14 h-14 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
+                {!logoFailed ? (
+                  <img
+                    src={schoolLogo}
+                    alt="شعار مدرسة الفيحاء"
+                    referrerPolicy="no-referrer"
+                    onError={() => setLogoFailed(true)}
+                    className="w-full h-full object-cover select-none pointer-events-none"
+                  />
+                ) : (
+                  <Sparkles className="w-6 h-6 text-[#0A1D3A]" />
+                )}
+              </div>
+
+              <div className="min-w-0">
                 <p className="text-xs font-bold text-[#0B4F8A]">
-                  مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل
+                  سلطنة عُمان · ولاية سمائل
                 </p>
-                <h2
-                  id="team-login-title"
-                  className="font-display font-extrabold text-xl sm:text-2xl text-[#0A1D3A] mt-0.5"
-                >
-                  تسجيل دخول الفريق المتسابق
+                <h2 className="font-display font-extrabold text-base sm:text-lg text-[#0A1D3A] leading-snug">
+                  مدرسة الفيحاء لتدريس القرآن الكريم وعلومه
                 </h2>
               </div>
-              <button
-                type="button"
-                onClick={onCloseLoginModal}
-                aria-label="إغلاق"
-                className="p-1.5 rounded-lg text-slate-400 hover:text-slate-700 hover:bg-slate-100 cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
             </div>
 
-            <form onSubmit={handleSubmit} className="space-y-5">
+            <p className="text-sm text-slate-600 leading-relaxed">
+              أدخل بيانات الفريق للمشاركة في مسابقة <strong className="text-slate-900">«تحدي العشرين»</strong>، وخُض غمار 20 سؤالاً ثقافياً وعلمياً متنوعة المجالات.
+            </p>
+
+            {/* نموذج التسجيل المباشر */}
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
                 <label
                   htmlFor="team-name"
-                  className="block text-sm font-bold text-slate-800 mb-2"
+                  className="block text-sm font-bold text-slate-800 mb-1.5"
                 >
                   اسم الفريق <span className="text-rose-600">*</span>
                 </label>
                 <input
+                  ref={teamInputRef}
                   id="team-name"
                   type="text"
-                  autoFocus
                   value={teamName}
                   onChange={(e) => {
                     setTeamName(e.target.value);
                     if (error) setError('');
                   }}
                   placeholder="مثال: فرسان الفيحاء / نجوم البيان"
-                  className="w-full px-4 py-3 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0A1D3A]/25 focus:border-[#0A1D3A] transition-all text-base"
+                  className="w-full px-3.5 py-2.5 rounded-xl border border-slate-300 bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0A1D3A]/20 focus:border-[#0A1D3A] transition-all text-sm sm:text-base"
                 />
                 {error && (
-                  <p role="alert" className="mt-2 text-sm font-medium text-rose-600">
+                  <p role="alert" className="mt-1.5 text-xs font-bold text-rose-600">
                     {error}
                   </p>
                 )}
               </div>
 
               <div>
-                <div className="flex items-center justify-between mb-2">
-                  <label className="text-sm font-bold text-slate-800 flex items-center gap-2">
+                <div className="flex items-center justify-between mb-1.5">
+                  <label className="text-sm font-bold text-slate-800 flex items-center gap-1.5">
                     <Users className="w-4 h-4 text-[#0B4F8A]" />
                     <span>أسماء أعضاء الفريق</span>
                   </label>
@@ -233,22 +156,22 @@ export function HomeScreen({
                     type="button"
                     onClick={handleAddMember}
                     disabled={members.length >= 8}
-                    className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-[#0B4F8A] bg-sky-50 hover:bg-sky-100 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+                    className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-[#0B4F8A] bg-sky-50 hover:bg-sky-100 disabled:opacity-40 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
                   >
                     <Plus className="w-3.5 h-3.5" />
                     <span>إضافة عضو</span>
                   </button>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-48 overflow-y-auto pl-1">
+                <div className="space-y-2 max-h-44 overflow-y-auto pl-0.5">
                   {members.map((member, index) => (
-                    <div key={index} className="relative flex items-center gap-1.5">
+                    <div key={index} className="flex items-center gap-1.5">
                       <input
                         type="text"
                         value={member}
                         onChange={(e) => handleMemberChange(index, e.target.value)}
                         placeholder={`اسم العضو ${index + 1}`}
-                        className="w-full px-3.5 py-2.5 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0A1D3A]/20 focus:border-[#0A1D3A] transition-all text-sm"
+                        className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50/70 focus:bg-white text-slate-900 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0A1D3A]/20 focus:border-[#0A1D3A] transition-all text-sm"
                       />
                       {members.length > 1 && (
                         <button
@@ -267,15 +190,101 @@ export function HomeScreen({
 
               <button
                 type="submit"
-                className="w-full py-3.5 px-6 rounded-xl bg-[#0A1D3A] hover:bg-[#14305E] text-white font-display font-bold text-lg shadow-sm transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-3 px-5 rounded-xl bg-[#0A1D3A] hover:bg-[#14305E] text-white font-display font-extrabold text-base shadow-sm transition-colors flex items-center justify-center gap-2 cursor-pointer"
               >
                 <span>دخول التحدي</span>
-                <ArrowLeft className="w-5 h-5" />
+                <ArrowLeft className="w-4 h-4" />
               </button>
             </form>
           </div>
-        </div>
-      )}
+
+          <div className="pt-4 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span className="inline-flex items-center gap-1.5 font-medium text-emerald-700">
+              <ShieldCheck className="w-4 h-4 shrink-0" />
+              <span>دخول سريع ومباشر</span>
+            </span>
+            <span className="font-mono font-semibold text-slate-500" dir="ltr">
+              AlfayhaSchool2026
+            </span>
+          </div>
+        </section>
+
+        {/* الجانب الأيسر: البطاقة الزرقاء الداكنة الكبرى بصورة المدرسة الواضحة وشروط المسابقة الثلاثة جنباً إلى جنب */}
+        <section
+          aria-label="عرض مدرسة الفيحاء وشروط المسابقة"
+          className="lg:col-span-8 rounded-2xl overflow-hidden bg-[#0A1D3A] shadow-lg border border-slate-800/30 flex flex-col justify-between"
+        >
+          {/* الصورة الرئيسية الكبيرة لمدرسة الفيحاء (مقفلة بدون أي أزرار تعديل) */}
+          <div className="relative flex-1 min-h-[300px] sm:min-h-[380px] lg:min-h-[410px] bg-[#0A1D3A]">
+            {!photoFailed ? (
+              <img
+                src={schoolPhoto}
+                alt="طلاب مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل"
+                referrerPolicy="no-referrer"
+                onError={() => setPhotoFailed(true)}
+                className="w-full h-full object-cover object-center select-none pointer-events-none"
+              />
+            ) : (
+              <div className="w-full h-full flex flex-col items-center justify-center bg-[#0F274D] text-slate-200 p-6 text-center">
+                <Landmark className="w-14 h-14 mb-3 text-[#F5B700]" />
+                <p className="text-lg font-display font-bold">
+                  مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل
+                </p>
+              </div>
+            )}
+
+            <div className="absolute inset-0 bg-gradient-to-t from-[#0A1D3A] via-[#0A1D3A]/45 to-transparent" />
+
+            <div className="absolute inset-x-0 bottom-0 px-5 sm:px-8 pb-5 sm:pb-7 space-y-1.5">
+              <p className="font-display font-bold text-xs sm:text-sm md:text-base text-[#F5B700]">
+                مسابقة تحدي العشرين · مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل
+              </p>
+              <h1 className="font-display font-extrabold text-2xl sm:text-3xl lg:text-4xl text-white leading-tight text-balance">
+                تحدَّ قدراتك المعرفية وارتقِ إلى منصة التتويج
+              </h1>
+            </div>
+          </div>
+
+          {/* الشروط الثلاثة في 3 أعمدة متجاورة داخل الخلفية الزرقاء الداكنة تماماً كما في الصورة المرجعية */}
+          <div className="bg-[#0A1D3A] border-t border-white/10 px-5 sm:px-8 py-5 grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-6">
+            <div className="space-y-1.5">
+              <div className="flex items-center gap-2 text-[#F5B700]">
+                <BookOpen className="w-4 h-4 shrink-0" />
+                <h2 className="font-display font-extrabold text-sm sm:text-base">
+                  20 سؤالاً متجدداً
+                </h2>
+              </div>
+              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                أسئلة متنوعة مناسبة للطلبة عبر 18 مجالاً ثقافياً وعلمياً، تليها بطاقتا السؤال الفضي والسؤال الذهبي.
+              </p>
+            </div>
+
+            <div className="space-y-1.5 sm:border-r sm:border-white/10 sm:pr-5">
+              <div className="flex items-center gap-2 text-[#F5B700]">
+                <Clock className="w-4 h-4 shrink-0" />
+                <h2 className="font-display font-extrabold text-sm sm:text-base">
+                  50 ثانية لكل سؤال
+                </h2>
+              </div>
+              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                مؤقت تنازلي 50 ثانية مع تصحيح فوري ونقاط سرعة إضافية و4 وسائل مساعدة متجددة في كل جولة.
+              </p>
+            </div>
+
+            <div className="space-y-1.5 sm:border-r sm:border-white/10 sm:pr-5">
+              <div className="flex items-center gap-2 text-[#F5B700]">
+                <Trophy className="w-4 h-4 shrink-0" />
+                <h2 className="font-display font-extrabold text-sm sm:text-base">
+                  شرط الفوز والتميز
+                </h2>
+              </div>
+              <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
+                جمع أعلى رصيد من النقاط عبر 20 سؤالاً متتالياً بإشراف «ملهم»، وإكمال التحدي حتى منصة التتويج.
+              </p>
+            </div>
+          </div>
+        </section>
+      </div>
     </div>
   );
 }

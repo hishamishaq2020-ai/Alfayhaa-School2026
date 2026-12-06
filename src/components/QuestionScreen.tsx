@@ -2,10 +2,8 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   AlertTriangle,
   ArrowLeft,
-  ArrowRight,
   CheckCircle2,
   Clock,
-  Loader2,
   PhoneCall,
   Play,
   RefreshCw,
@@ -33,7 +31,7 @@ interface QuestionScreenProps {
   showBlockedExitModal: boolean;
   onRequestBlockedExitModal: () => void;
   onCloseBlockedExitModal: () => void;
-  onReplaceQuestion: (index: number, currentQuestion: QuizQuestion) => Promise<void>;
+  onReplaceQuestion: (index: number, currentQuestion: QuizQuestion) => void;
   onFinishTest: (records: AnsweredRecord[]) => void;
 }
 
@@ -75,8 +73,6 @@ export function QuestionScreen({
   });
 
   const [realWorldModal, setRealWorldModal] = useState<RealWorldModalState | null>(null);
-  const [isReplacing, setIsReplacing] = useState<boolean>(false);
-  const [replaceError, setReplaceError] = useState<string | null>(null);
 
   const question = session.questions[currentIndex];
   const topic = getTopicById(question.topicId);
@@ -113,7 +109,7 @@ export function QuestionScreen({
 
   // 50-second question countdown (paused whenever real-world 30s modal or exit notice is open)
   const isQuestionTimerPaused =
-    isResolved || isReplacing || showBlockedExitModal || realWorldModal !== null;
+    isResolved || showBlockedExitModal || realWorldModal !== null;
 
   useEffect(() => {
     if (isQuestionTimerPaused) return;
@@ -199,7 +195,7 @@ export function QuestionScreen({
   };
 
   const handleSelectOption = (optionIdx: number) => {
-    if (isResolved || isReplacing || hiddenIndices.includes(optionIdx) || realWorldModal) return;
+    if (isResolved || hiddenIndices.includes(optionIdx) || realWorldModal) return;
 
     const isCorrect = optionIdx === question.correctIndex;
     const baseEarned = isCorrect ? topic.basePoints : 0;
@@ -235,7 +231,7 @@ export function QuestionScreen({
   };
 
   const handleFiftyFifty = () => {
-    if (lifelinesUsed.fiftyFifty || isResolved || isReplacing || realWorldModal) return;
+    if (lifelinesUsed.fiftyFifty || isResolved || realWorldModal) return;
     soundEngine.playLifeline();
     markLifelineUsed('fiftyFifty');
 
@@ -248,7 +244,7 @@ export function QuestionScreen({
   };
 
   const handleOpenFriendModal = () => {
-    if (lifelinesUsed.friend || isResolved || isReplacing || realWorldModal) return;
+    if (lifelinesUsed.friend || isResolved || realWorldModal) return;
     soundEngine.playLifeline();
     markLifelineUsed('friend');
     lifelineEndFiredRef.current = false;
@@ -261,7 +257,7 @@ export function QuestionScreen({
   };
 
   const handleOpenAudienceModal = () => {
-    if (lifelinesUsed.audience || isResolved || isReplacing || realWorldModal) return;
+    if (lifelinesUsed.audience || isResolved || realWorldModal) return;
     soundEngine.playLifeline();
     markLifelineUsed('audience');
     lifelineEndFiredRef.current = false;
@@ -278,46 +274,27 @@ export function QuestionScreen({
     setRealWorldModal((prev) => (prev ? { ...prev, started: true } : prev));
   };
 
-  const handleChangeQuestion = async () => {
-    if (lifelinesUsed.changeQuestion || isResolved || isReplacing || realWorldModal) return;
-    setIsReplacing(true);
-    setReplaceError(null);
-    try {
-      await onReplaceQuestion(currentIndex, question);
-      soundEngine.playLifeline();
-      markLifelineUsed('changeQuestion');
-      setHiddenByIndex((prev) => {
-        const next = { ...prev };
-        delete next[currentIndex];
-        return next;
-      });
-      timeoutFiredRef.current[currentIndex] = false;
-      setTimeByIndex((prev) => {
-        const next = [...prev];
-        next[currentIndex] = QUESTION_SECONDS;
-        return next;
-      });
-    } catch (err: unknown) {
-      setReplaceError(
-        err instanceof Error ? err.message : 'تعذر استبدال السؤال حالياً، حاول مجدداً.'
-      );
-    } finally {
-      setIsReplacing(false);
-    }
-  };
-
-  const handleGoPrev = () => {
-    if (currentIndex > 0) {
-      soundEngine.playClick();
-      setReplaceError(null);
-      setCurrentIndex((i) => i - 1);
-    }
+  const handleChangeQuestion = () => {
+    if (lifelinesUsed.changeQuestion || isResolved || realWorldModal) return;
+    onReplaceQuestion(currentIndex, question);
+    soundEngine.playLifeline();
+    markLifelineUsed('changeQuestion');
+    setHiddenByIndex((prev) => {
+      const next = { ...prev };
+      delete next[currentIndex];
+      return next;
+    });
+    timeoutFiredRef.current[currentIndex] = false;
+    setTimeByIndex((prev) => {
+      const next = [...prev];
+      next[currentIndex] = QUESTION_SECONDS;
+      return next;
+    });
   };
 
   const handleGoNext = () => {
     if (currentIndex < totalQuestions - 1) {
       soundEngine.playClick();
-      setReplaceError(null);
       setCurrentIndex((i) => i + 1);
     }
   };
@@ -371,7 +348,7 @@ export function QuestionScreen({
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
           <span className="text-xs font-bold text-slate-600">
-            وسائل المساعدة الأربع (متاحة لمرة واحدة في هذا الاختبار وتتجدد مع كل تخصص جديد)
+            وسائل المساعدة الأربع (متاحة لمرة واحدة في هذا التحدي وتتجدد تلقائياً في كل جولة جديدة)
           </span>
           {realWorldModal && (
             <span className="text-xs font-bold text-[#0B4F8A]">
@@ -384,12 +361,12 @@ export function QuestionScreen({
           {/* 1. حذف إجابتين */}
           <button
             type="button"
-            disabled={lifelinesUsed.fiftyFifty || isResolved || isReplacing || Boolean(realWorldModal)}
+            disabled={lifelinesUsed.fiftyFifty || isResolved || Boolean(realWorldModal)}
             onClick={handleFiftyFifty}
             className={`px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all whitespace-nowrap ${
               lifelinesUsed.fiftyFifty
                 ? 'bg-slate-100 border-slate-200 text-slate-400 line-through cursor-not-allowed opacity-65'
-                : isResolved || isReplacing || realWorldModal
+                : isResolved || realWorldModal
                   ? 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed'
                   : 'bg-sky-50/70 border-sky-200 text-[#0B4F8A] hover:bg-sky-100 cursor-pointer'
             }`}
@@ -401,33 +378,29 @@ export function QuestionScreen({
           {/* 2. تغيير السؤال */}
           <button
             type="button"
-            disabled={lifelinesUsed.changeQuestion || isResolved || isReplacing || Boolean(realWorldModal)}
+            disabled={lifelinesUsed.changeQuestion || isResolved || Boolean(realWorldModal)}
             onClick={handleChangeQuestion}
             className={`px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all whitespace-nowrap ${
               lifelinesUsed.changeQuestion
                 ? 'bg-slate-100 border-slate-200 text-slate-400 line-through cursor-not-allowed opacity-65'
-                : isResolved || isReplacing || realWorldModal
+                : isResolved || realWorldModal
                   ? 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed'
                   : 'bg-amber-50/80 border-amber-200 text-amber-800 hover:bg-amber-100 cursor-pointer'
             }`}
           >
-            {isReplacing ? (
-              <Loader2 className="w-4 h-4 shrink-0 animate-spin" />
-            ) : (
-              <RefreshCw className="w-4 h-4 shrink-0" />
-            )}
-            <span>{isReplacing ? 'جاري التغيير...' : 'تغيير السؤال'}</span>
+            <RefreshCw className="w-4 h-4 shrink-0" />
+            <span>تغيير السؤال</span>
           </button>
 
           {/* 3. اتصل بصديق (واقع حقيقي 30 ثانية) */}
           <button
             type="button"
-            disabled={lifelinesUsed.friend || isResolved || isReplacing || Boolean(realWorldModal)}
+            disabled={lifelinesUsed.friend || isResolved || Boolean(realWorldModal)}
             onClick={handleOpenFriendModal}
             className={`px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all whitespace-nowrap ${
               lifelinesUsed.friend
                 ? 'bg-slate-100 border-slate-200 text-slate-400 line-through cursor-not-allowed opacity-65'
-                : isResolved || isReplacing || realWorldModal
+                : isResolved || realWorldModal
                   ? 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed'
                   : 'bg-emerald-50/70 border-emerald-200 text-emerald-800 hover:bg-emerald-100 cursor-pointer'
             }`}
@@ -439,12 +412,12 @@ export function QuestionScreen({
           {/* 4. مساعدة الجمهور (واقع حقيقي 30 ثانية) */}
           <button
             type="button"
-            disabled={lifelinesUsed.audience || isResolved || isReplacing || Boolean(realWorldModal)}
+            disabled={lifelinesUsed.audience || isResolved || Boolean(realWorldModal)}
             onClick={handleOpenAudienceModal}
             className={`px-3 py-2.5 rounded-xl border text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all whitespace-nowrap ${
               lifelinesUsed.audience
                 ? 'bg-slate-100 border-slate-200 text-slate-400 line-through cursor-not-allowed opacity-65'
-                : isResolved || isReplacing || realWorldModal
+                : isResolved || realWorldModal
                   ? 'bg-slate-50 border-slate-200 text-slate-400 cursor-not-allowed'
                   : 'bg-indigo-50/70 border-indigo-200 text-indigo-800 hover:bg-indigo-100 cursor-pointer'
             }`}
@@ -453,10 +426,6 @@ export function QuestionScreen({
             <span>مساعدة الجمهور</span>
           </button>
         </div>
-
-        {replaceError && (
-          <p className="mt-2.5 text-xs font-bold text-rose-600">{replaceError}</p>
-        )}
       </section>
 
       {/* بطاقة السؤال والمؤقت */}
@@ -581,7 +550,7 @@ export function QuestionScreen({
               <button
                 key={idx}
                 type="button"
-                disabled={isResolved || isHidden || isReplacing || Boolean(realWorldModal)}
+                disabled={isResolved || isHidden || Boolean(realWorldModal)}
                 onClick={() => handleSelectOption(idx)}
                 className={`text-right rounded-xl border-2 p-4 sm:p-5 transition-all duration-150 flex items-center justify-between gap-3 min-h-[72px] ${cardStyle}`}
               >
@@ -662,50 +631,23 @@ export function QuestionScreen({
           </div>
         )}
 
-        {/* شريط التنقل بين الأسئلة (بدون أي زر للخروج أو العودة لقائمة التخصصات) */}
+        {/* شريط التنقل بين الأسئلة (بدون أي زر للخروج حتى إنهاء التحدي) */}
         <div className="pt-3 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
-          {session.mode === 'subject' ? (
-            <button
-              type="button"
-              disabled={currentIndex === 0}
-              onClick={handleGoPrev}
-              className="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 font-display font-bold text-sm transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
-            >
-              <ArrowRight className="w-4 h-4" />
-              <span>السؤال السابق</span>
-            </button>
-          ) : (
-            <span className="text-xs font-medium text-slate-500">
-              يُستكمل الاختبار حتى السؤال الأخير لعرض النتيجة
-            </span>
-          )}
+          <span className="text-xs font-medium text-slate-500">
+            يُستكمل تحدي العشرين حتى السؤال الأخير لعرض النتيجة النهائية
+          </span>
 
           <div className="flex items-center gap-2.5 mr-auto">
             {currentIndex < totalQuestions - 1 ? (
-              (() => {
-                const nextReady = Boolean(session.questions[currentIndex + 1]);
-                const canAdvance = (isResolved || Boolean(answersByIndex[currentIndex])) && nextReady;
-                return (
-                  <button
-                    type="button"
-                    disabled={!canAdvance}
-                    onClick={handleGoNext}
-                    className="px-5 py-3 rounded-xl bg-[#0B4F8A] hover:bg-[#093F6E] disabled:opacity-45 disabled:cursor-not-allowed text-white font-display font-bold text-sm sm:text-base shadow-sm transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
-                  >
-                    {!nextReady && isResolved ? (
-                      <>
-                        <Loader2 className="w-4 h-4 animate-spin" />
-                        <span>جاري تجهيز التالي...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>السؤال التالي</span>
-                        <ArrowLeft className="w-4 h-4" />
-                      </>
-                    )}
-                  </button>
-                );
-              })()
+              <button
+                type="button"
+                disabled={!isResolved}
+                onClick={handleGoNext}
+                className="px-5 py-3 rounded-xl bg-[#0B4F8A] hover:bg-[#093F6E] disabled:opacity-45 disabled:cursor-not-allowed text-white font-display font-bold text-sm sm:text-base shadow-sm transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
+              >
+                <span>السؤال التالي</span>
+                <ArrowLeft className="w-4 h-4" />
+              </button>
             ) : (
               <button
                 type="button"
@@ -714,11 +656,7 @@ export function QuestionScreen({
                 className="px-6 py-3 rounded-xl bg-emerald-600 hover:bg-emerald-700 disabled:opacity-45 disabled:cursor-not-allowed text-white font-display font-bold text-sm sm:text-base shadow-sm transition-colors inline-flex items-center gap-2 cursor-pointer whitespace-nowrap"
               >
                 <Sparkles className="w-4 h-4" />
-                <span>
-                  {session.mode === 'subject'
-                    ? 'إنهاء الاختبار وعرض النتيجة'
-                    : 'عرض النتائج النهائية'}
-                </span>
+                <span>عرض النتائج النهائية</span>
                 <ArrowLeft className="w-4 h-4" />
               </button>
             )}
@@ -741,10 +679,10 @@ export function QuestionScreen({
               </div>
               <div className="space-y-1.5">
                 <h3 id="locked-exit-title" className="font-display font-extrabold text-lg text-slate-900">
-                  الاختبار قيد التنفيذ
+                  التحدي قيد التنفيذ
                 </h3>
                 <p className="text-sm font-medium text-slate-700 leading-relaxed">
-                  لا يمكن الخروج أو العودة إلى قائمة التخصصات قبل إكمال جميع أسئلة هذا الاختبار وظهور النتيجة النهائية.
+                  لا يمكن الخروج أو العودة قبل إكمال جميع أسئلة «تحدي العشرين» وظهور النتيجة النهائية.
                 </p>
               </div>
             </div>

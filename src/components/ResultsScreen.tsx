@@ -177,7 +177,7 @@ export function ResultsScreen({
             className="inline-flex items-center justify-center gap-2.5 px-8 py-4 rounded-2xl bg-[#0B4F8A] hover:bg-[#093F6E] text-white font-display font-extrabold text-lg shadow-md transition-all cursor-pointer"
           >
             <ArrowRight className="w-5 h-5" />
-            <span>العودة إلى قائمة التخصصات</span>
+            <span>العودة إلى شاشة التحدي</span>
           </button>
         </div>
       </motion.section>

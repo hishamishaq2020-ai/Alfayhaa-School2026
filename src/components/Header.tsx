@@ -8,7 +8,7 @@ interface HeaderProps {
   teamName: string;
   muted: boolean;
   onToggleSound: () => void;
-  onOpenLogin: () => void;
+  onFocusLogin: () => void;
   onLogoutSwitchTeam: () => void;
   onAttemptNavigate: () => void;
 }
@@ -19,7 +19,7 @@ export function Header({
   teamName,
   muted,
   onToggleSound,
-  onOpenLogin,
+  onFocusLogin,
   onLogoutSwitchTeam,
   onAttemptNavigate,
 }: HeaderProps) {
@@ -27,14 +27,14 @@ export function Header({
 
   return (
     <header className="sticky top-0 z-40 bg-white border-b border-slate-200 shadow-2xs">
-      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-3 sm:gap-6">
-        {/* أقصى اليمين: شعار مدرسة الفيحاء الثابت + اسم المدرسة الرسمي (بدون أي أزرار تعديل) */}
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-2.5 flex items-center justify-between gap-4 sm:gap-8">
+        {/* أقصى اليمين: شعار مدرسة الفيحاء الثابت + اسم المسابقة (بدون أي أزرار تعديل للصور) */}
         <button
           type="button"
           onClick={onAttemptNavigate}
-          className="flex items-center gap-2.5 sm:gap-3 min-w-0 text-right cursor-pointer"
+          className="flex items-center gap-2.5 sm:gap-3 min-w-0 text-right cursor-pointer shrink-0"
         >
-          <div className="w-11 h-11 sm:w-12 sm:h-12 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
+          <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-xl border border-slate-200 bg-slate-50 overflow-hidden flex items-center justify-center shrink-0">
             {!logoFailed ? (
               <img
                 src={schoolLogo}
@@ -48,43 +48,43 @@ export function Header({
             )}
           </div>
 
-          <div className="min-w-0">
-            <span className="font-display font-extrabold text-xs sm:text-sm md:text-base text-[#0A1D3A] leading-tight block truncate">
-              مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل
-            </span>
-          </div>
+          <span className="font-display font-extrabold text-base sm:text-lg text-[#0A1D3A] whitespace-nowrap">
+            تحدي العشرين
+          </span>
         </button>
 
-        {/* الوسط: عنوان المنصة كما في التصميم المرجعي */}
-        <div className="hidden lg:flex items-center gap-2 text-center shrink-0">
-          <span className="font-display font-extrabold text-xl text-[#0A1D3A]">
-            منصة التحدي الذكية
+        {/* الوسط: اسم المدرسة والولاية والسلطنة كنص نقي مثل التصميم المرجعي */}
+        <div className="hidden lg:flex items-center gap-2.5 text-sm font-medium text-slate-600 whitespace-nowrap truncate">
+          <span className="font-bold text-slate-800">
+            مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل
           </span>
-          <span className="text-slate-300" aria-hidden="true">·</span>
-          <span className="text-sm font-bold text-[#0B4F8A]">تحدي العشرين</span>
+          <span className="text-slate-300" aria-hidden="true">
+            ·
+          </span>
+          <span>ولاية سمائل</span>
+          <span className="text-slate-300" aria-hidden="true">
+            ·
+          </span>
+          <span>سلطنة عُمان</span>
         </div>
 
-        {/* اليسار: زر تسجيل الدخول في الأعلى (أو بيانات الفريق + زر تسجيل الخروج وتبديل الفريق) + زر الصوت */}
+        {/* اليسار: زر تسجيل الدخول في شاشة البداية أو اسم الفريق + زر تسجيل الخروج وتبديل الفريق + كتم الصوت */}
         <div className="flex items-center gap-2 sm:gap-3 shrink-0">
           {screen === 'home' && !teamName ? (
             <button
               type="button"
-              onClick={onOpenLogin}
-              className="px-4 sm:px-5 py-2 sm:py-2.5 rounded-xl bg-[#0A1D3A] hover:bg-[#14305E] text-white font-display font-bold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
+              onClick={onFocusLogin}
+              className="px-4 sm:px-5 py-2 rounded-xl bg-[#0A1D3A] hover:bg-[#14305E] text-white font-display font-bold text-xs sm:text-sm transition-colors whitespace-nowrap shrink-0 cursor-pointer shadow-xs"
             >
               تسجيل الدخول
             </button>
           ) : (
             <div className="flex items-center gap-2 text-xs sm:text-sm font-bold text-slate-700">
               {teamName && (
-                <span className="text-[#0A1D3A] max-w-[130px] truncate">
+                <span className="text-[#0A1D3A] max-w-[140px] truncate">
                   {teamName}
                 </span>
               )}
-              <span className="hidden xl:inline text-slate-300" aria-hidden="true">·</span>
-              <span className="hidden xl:inline font-mono text-xs text-slate-500" dir="ltr">
-                AlfayhaSchool2026
-              </span>
               {teamName && screen !== 'question' && (
                 <button
                   type="button"
@@ -104,7 +104,7 @@ export function Header({
             type="button"
             onClick={onToggleSound}
             aria-label={muted ? 'تشغيل المؤثرات الصوتية' : 'كتم المؤثرات الصوتية'}
-            className="inline-flex items-center gap-1.5 px-2.5 py-2 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-xs font-bold text-slate-700 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center justify-center w-9 h-9 rounded-xl border border-slate-200 bg-slate-50 hover:bg-slate-100 text-slate-700 transition-colors shrink-0 cursor-pointer"
           >
             {muted ? (
               <VolumeX className="w-4 h-4 text-rose-600" />
