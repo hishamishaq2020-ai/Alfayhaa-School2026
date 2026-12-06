@@ -109,7 +109,7 @@ export function HomeScreen({
                   سلطنة عُمان · ولاية سمائل
                 </p>
                 <h2 className="font-display font-extrabold text-base sm:text-lg text-[#0A1D3A] leading-snug">
-                  مدرسة الفيحاء لتدريس القرآن الكريم وعلومه
+                  مدرسة الفيحاء لتدريس القرآن الكريم وعلومه بسمائل
                 </h2>
               </div>
             </div>
@@ -267,7 +267,7 @@ export function HomeScreen({
                 </h2>
               </div>
               <p className="text-slate-300 text-xs sm:text-sm leading-relaxed">
-                مؤقت تنازلي 50 ثانية مع تصحيح فوري ونقاط سرعة إضافية و4 وسائل مساعدة متجددة في كل جولة.
+                مؤقت تنازلي 50 ثانية مع تصحيح فوري ونقاط سرعة إضافية، مع الوسائل المساعدة المتجددة في كل جولة.
               </p>
             </div>
 

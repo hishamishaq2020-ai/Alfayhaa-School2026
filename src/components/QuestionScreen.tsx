@@ -343,12 +343,12 @@ export function QuestionScreen({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 py-5 sm:py-7 space-y-5">
       {/* شريط وسائل المساعدة الأربع في الأعلى */}
       <section
-        aria-label="وسائل المساعدة الأربع"
+        aria-label="الوسائل المساعدة"
         className="bg-white rounded-2xl border border-slate-200 shadow-sm p-3.5 sm:p-4"
       >
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
-          <span className="text-xs font-bold text-slate-600">
-            وسائل المساعدة الأربع (متاحة لمرة واحدة في هذا التحدي وتتجدد تلقائياً في كل جولة جديدة)
+          <span className="text-xs font-bold text-slate-700">
+            الوسائل المساعدة (متاحة لمرة واحدة في هذا التحدي وتتجدد تلقائياً في كل جولة جديدة)
           </span>
           {realWorldModal && (
             <span className="text-xs font-bold text-[#0B4F8A]">
